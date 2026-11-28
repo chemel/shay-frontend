@@ -3,7 +3,7 @@
   "version": 1,
   "newProjectRoot": "projects",
   "projects": {
-    "angular-19": {
+    "shay-frontend": {
       "projectType": "application",
       "schematics": {
         "@schematics/angular:component": {
@@ -17,7 +17,7 @@
         "build": {
           "builder": "@angular/build:application",
           "options": {
-            "outputPath": "dist/angular-19",
+            "outputPath": "dist/shay-frontend",
             "index": "src/index.html",
             "browser": "src/main.ts",
             "polyfills": [
@@ -70,10 +70,10 @@
           "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
-              "buildTarget": "angular-19:build:production"
+              "buildTarget": "shay-frontend:build:production"
             },
             "development": {
-              "buildTarget": "angular-19:build:development"
+              "buildTarget": "shay-frontend:build:development"
             }
           },
           "defaultConfiguration": "development"
