@@ -5,6 +5,7 @@ import { Entry } from '@app/models/entry.model';
 import { Feed } from '@app/models/feed.model';
 import { EntryService } from '@services/entry.service';
 import { NewsreaderService } from '@services/newsreader.service';
+import { excerpt } from '@app/utils/html';
 
 const EXCERPT_LENGTH = 180;
 
@@ -58,15 +59,12 @@ export class ListEntriesComponent implements OnInit, OnDestroy {
   }
 
   public getExcerpt(entry: Entry): string {
-    let excerpt = this.excerpts.get(entry);
-    if (excerpt === undefined) {
-      // DOMParser produces an inert document: no scripts run, no images load
-      const text = new DOMParser().parseFromString(entry.content ?? '', 'text/html').body.textContent ?? '';
-      const clean = text.replace(/\s+/g, ' ').trim();
-      excerpt = clean.length > EXCERPT_LENGTH ? clean.slice(0, EXCERPT_LENGTH).trimEnd() + '…' : clean;
-      this.excerpts.set(entry, excerpt);
+    let value = this.excerpts.get(entry);
+    if (value === undefined) {
+      value = excerpt(entry.content, EXCERPT_LENGTH);
+      this.excerpts.set(entry, value);
     }
-    return excerpt;
+    return value;
   }
 
   public backToFeeds(): void {

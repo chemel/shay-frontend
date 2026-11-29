@@ -4,6 +4,7 @@ import { Subscription } from 'rxjs';
 import { NewsreaderService } from '@services/newsreader.service';
 import { Entry } from '@app/models/entry.model';
 import { SanitizeHtmlPipe } from '@app/pipes/sanitize-html.pipe';
+import { hostname, htmlToText } from '@app/utils/html';
 
 const WORDS_PER_MINUTE = 220;
 
@@ -31,7 +32,7 @@ export class ShowEntryComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.subscription = this.newsreaderService.currentEntry$.subscribe(entry => {
       this.entry = entry;
-      this.hostname = this.getHostname(entry.permalink);
+      this.hostname = hostname(entry.permalink);
       this.readingTime = this.computeReadingTime(entry.content);
       this.scroller?.nativeElement.scrollTo({ top: 0 });
     });
@@ -45,20 +46,8 @@ export class ShowEntryComponent implements OnInit, OnDestroy {
     this.newsreaderService.currentView.next('entries');
   }
 
-  private getHostname(url?: string): string {
-    if (!url) {
-      return '';
-    }
-    try {
-      return new URL(url).hostname.replace(/^www\./, '');
-    } catch {
-      return '';
-    }
-  }
-
   private computeReadingTime(html?: string): number {
-    const text = new DOMParser().parseFromString(html ?? '', 'text/html').body.textContent ?? '';
-    const words = text.trim().split(/\s+/).filter(Boolean).length;
+    const words = htmlToText(html).split(' ').filter(Boolean).length;
     return words ? Math.max(1, Math.round(words / WORDS_PER_MINUTE)) : 0;
   }
 }
