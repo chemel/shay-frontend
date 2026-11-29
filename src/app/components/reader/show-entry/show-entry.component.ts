@@ -1,28 +1,53 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Subscription } from 'rxjs';
 import { NewsreaderService } from '@services/newsreader.service';
 import { Entry } from '@app/models/entry.model';
 import { SanitizeHtmlPipe } from '@app/pipes/sanitize-html.pipe';
+import { hostname, htmlToText } from '@app/utils/html';
+
+const WORDS_PER_MINUTE = 220;
 
 @Component({
   selector: 'app-show-entry',
   imports: [CommonModule, SanitizeHtmlPipe],
   templateUrl: './show-entry.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
+  host: { class: 'block h-full' },
   styleUrls: ['./show-entry.component.css']
 })
-export class ShowEntryComponent implements OnInit {
+export class ShowEntryComponent implements OnInit, OnDestroy {
+
+  @ViewChild('scroller') private scroller?: ElementRef<HTMLElement>;
 
   public entry?: Entry;
+  public hostname = '';
+  public readingTime = 0;
+  private subscription?: Subscription;
 
   constructor(
     private newsreaderService: NewsreaderService,
   ) { }
 
   ngOnInit(): void {
-    this.newsreaderService.currentEntry$.subscribe(entry => {
+    this.subscription = this.newsreaderService.currentEntry$.subscribe(entry => {
       this.entry = entry;
-    })
+      this.hostname = hostname(entry.permalink);
+      this.readingTime = this.computeReadingTime(entry.content);
+      this.scroller?.nativeElement.scrollTo({ top: 0 });
+    });
   }
 
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
+  }
+
+  public backToEntries(): void {
+    this.newsreaderService.currentView.next('entries');
+  }
+
+  private computeReadingTime(html?: string): number {
+    const words = htmlToText(html).split(' ').filter(Boolean).length;
+    return words ? Math.max(1, Math.round(words / WORDS_PER_MINUTE)) : 0;
+  }
 }

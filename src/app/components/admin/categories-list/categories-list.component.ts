@@ -1,29 +1,33 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { Category } from '@app/models/category.model';
+import { Feed } from '@app/models/feed.model';
 import { CategoryService } from '@app/services/category.service';
-import { ButtonModule } from '@openng/optimus-ui/button';
+import { FeedService } from '@app/services/feed.service';
 import { ConfirmDialogModule } from '@openng/optimus-ui/confirmdialog';
 import { ConfirmationService, MessageService } from '@openng/optimus-ui/api';
-import { InputTextModule } from '@openng/optimus-ui/inputtext';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-
 import { ToastModule } from '@openng/optimus-ui/toast';
+import { AdminNavComponent } from '../admin-nav/admin-nav.component';
 
 @Component({
   selector: 'app-categories-list',
-  imports: [ButtonModule, ConfirmDialogModule, InputTextModule, ReactiveFormsModule, ToastModule],
+  imports: [ConfirmDialogModule, ReactiveFormsModule, ToastModule, AdminNavComponent],
   providers: [ConfirmationService, MessageService],
   templateUrl: './categories-list.component.html',
   changeDetection: ChangeDetectionStrategy.Eager,
+  host: { class: 'block h-[calc(100vh-64px)] overflow-y-auto bg-slate-50' },
   styleUrls: ['./categories-list.component.scss']
 })
 export class CategoriesListComponent implements OnInit {
   public categories: Category[] = [];
+  public feeds: Feed[] = [];
   public categoryForm: FormGroup;
   public isLoading: boolean = false;
+  public loading = true;
 
   constructor(
     private categoryService: CategoryService,
+    private feedService: FeedService,
     private confirmationService: ConfirmationService,
     private messageService: MessageService,
     private formBuilder: FormBuilder
@@ -35,11 +39,22 @@ export class CategoriesListComponent implements OnInit {
 
   ngOnInit(): void {
     this.loadCategories();
+    this.feedService.getAll().subscribe(feeds => {
+      this.feeds = feeds;
+    });
+  }
+
+  public feedCount(category: Category): number {
+    return this.feeds.filter(f => f.category?.id === category.id).length;
   }
 
   private loadCategories(): void {
-    this.categoryService.getAll().subscribe(categories => {
-      this.categories = categories;
+    this.categoryService.getAll().subscribe({
+      next: categories => {
+        this.categories = categories;
+        this.loading = false;
+      },
+      error: () => this.loading = false
     });
   }
 
@@ -48,13 +63,13 @@ export class CategoriesListComponent implements OnInit {
       this.isLoading = true;
       const newCategory = new Category();
       newCategory.name = this.categoryForm.get('name')?.value.trim();
-      
+
       this.categoryService.create(newCategory).subscribe({
         next: () => {
           this.messageService.add({
             severity: 'success',
-            summary: 'Success',
-            detail: 'Category has been successfully added'
+            summary: 'Catégorie ajoutée',
+            detail: newCategory.name
           });
           this.loadCategories();
           this.categoryForm.reset();
@@ -63,10 +78,9 @@ export class CategoriesListComponent implements OnInit {
         error: () => {
           this.messageService.add({
             severity: 'error',
-            summary: 'Error',
-            detail: 'Failed to add category. Please try again.'
+            summary: 'Erreur',
+            detail: "Impossible d'ajouter la catégorie."
           });
-
           this.isLoading = false;
         }
       });
@@ -74,27 +88,32 @@ export class CategoriesListComponent implements OnInit {
   }
 
   public deleteCategory(category: Category): void {
+    const count = this.feedCount(category);
     this.confirmationService.confirm({
-      message: `Are you sure you want to delete the category "${category.name}"?`,
-      header: 'Delete Confirmation',
+      message: count
+        ? `La catégorie « ${category.name} » contient ${count} flux.`
+        : `La catégorie « ${category.name} » sera supprimée.`,
+      header: 'Supprimer cette catégorie ?',
       icon: 'pi pi-exclamation-triangle',
+      acceptLabel: 'Supprimer',
+      rejectLabel: 'Annuler',
       acceptButtonStyleClass: 'p-button-danger',
-      rejectButtonStyleClass: 'p-button-secondary',
+      rejectButtonStyleClass: 'p-button-secondary p-button-text',
       accept: () => {
         this.categoryService.delete(category).subscribe({
           next: () => {
             this.messageService.add({
               severity: 'success',
-              summary: 'Success',
-              detail: 'Category has been successfully deleted'
+              summary: 'Catégorie supprimée',
+              detail: category.name
             });
             this.loadCategories();
           },
           error: () => {
             this.messageService.add({
               severity: 'error',
-              summary: 'Error',
-              detail: 'Failed to delete category. Please try again.'
+              summary: 'Erreur',
+              detail: 'Impossible de supprimer la catégorie.'
             });
           }
         });

@@ -1,36 +1,127 @@
-<div class="container mx-auto">
-  <div class="flex flex-wrap items-center gap-3 py-4">
-    @for (category of categories; track category) {
-      <button
-        class="px-4 py-2 text-sm rounded-full border border-gray-200 text-gray-600"
-        [class.bg-blue-600]="category.id === selectedCategory?.id"
-        [class.text-white]="category.id === selectedCategory?.id"
-        (click)="onCategorySelect(category)"
-        >
-        {{ category.name }}
-      </button>
-    }
-  </div>
-
-  <ul class="divide-y divide-gray-200 bg-white rounded-lg shadow-lg">
-    @for (entry of entries; track entry) {
-      <li class="px-6 py-4 hover:bg-gray-50 transition-colors duration-200 cursor-pointer"
-        [class.text-gray-400]="entry.readed"
-        [class.text-gray-900]="!entry.readed"
-        (click)="onEntrySelect(entry)">
-        <div class="flex flex-col space-y-1">
-          <div class="flex items-center justify-between">
-            <span class="text-sm text-gray-500">{{ entry.date|date:'medium' }}</span>
-            @if (!entry.readed) {
-              <div class="flex items-center gap-1.5">
-                <div class="h-2 w-2 rounded-full bg-blue-600 animate-pulse"></div>
-                <span class="text-xs font-medium text-blue-600">Non lu</span>
-              </div>
+<div class="flex h-full flex-col bg-slate-50">
+  <!-- Header: title + category chips -->
+  <header class="border-b border-slate-200 bg-white">
+    <div class="mx-auto max-w-3xl px-4 pt-6 sm:px-6">
+      <div class="flex items-end justify-between gap-4">
+        <div>
+          <h1 class="text-2xl font-bold tracking-tight text-slate-900">Now</h1>
+          <p class="mt-1 text-sm text-slate-500">
+            @if (selectedCategory && !loading) {
+              <span [class.font-medium]="unreadCount > 0" [class.text-indigo-600]="unreadCount > 0">{{ unreadCount }} non lu{{ unreadCount > 1 ? 's' : '' }}</span>
+              · {{ entries.length }} article{{ entries.length > 1 ? 's' : '' }} dans {{ selectedCategory.name }}
+            } @else {
+              Les derniers articles, par catégorie.
             }
-          </div>
-          <span class="font-medium">{{ entry.title }}</span>
+          </p>
         </div>
-      </li>
-    }
-  </ul>
+        @if (selectedCategory) {
+          <button type="button"
+                  (click)="toggleUnreadOnly()"
+                  class="inline-flex shrink-0 items-center gap-2 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors"
+                  [ngClass]="unreadOnly
+                    ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
+                    : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 hover:text-slate-900'">
+            <i class="pi text-xs" [ngClass]="unreadOnly ? 'pi-check-circle' : 'pi-filter'"></i>
+            Non lus
+          </button>
+        }
+      </div>
+
+      <div class="-mx-4 mt-5 flex gap-2 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6">
+        @for (category of categories; track category.id) {
+          @let active = category.id === selectedCategory?.id;
+          <button type="button"
+                  (click)="onCategorySelect(category)"
+                  class="shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
+                  [ngClass]="active
+                    ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
+                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'">
+            {{ category.name }}
+          </button>
+        }
+      </div>
+    </div>
+  </header>
+
+  <!-- Entries -->
+  <div class="flex-1 overflow-y-auto">
+    <div class="mx-auto max-w-3xl px-4 py-6 sm:px-6">
+      @if (!selectedCategory) {
+        <div class="flex flex-col items-center py-24 text-center">
+          <span class="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-200">
+            <i class="pi pi-play text-xl"></i>
+          </span>
+          <p class="text-base font-medium text-slate-700">Choisissez une catégorie</p>
+          <p class="mt-1 text-sm text-slate-500">Ses derniers articles s'afficheront ici.</p>
+        </div>
+      } @else if (loading) {
+        <div class="space-y-3">
+          @for (i of [1, 2, 3, 4, 5]; track i) {
+            <div class="animate-pulse rounded-xl bg-white p-5 ring-1 ring-slate-200">
+              <div class="h-2.5 w-28 rounded bg-slate-100"></div>
+              <div class="mt-3 h-4 w-4/5 rounded bg-slate-200"></div>
+              <div class="mt-3 h-3 w-full rounded bg-slate-100"></div>
+              <div class="mt-2 h-3 w-2/3 rounded bg-slate-100"></div>
+            </div>
+          }
+        </div>
+      } @else {
+        @for (group of groups; track group.label) {
+          <section class="mb-8 last:mb-0">
+            <h2 class="sticky top-0 z-10 -mx-1 mb-3 bg-slate-50/90 px-1 py-1 text-xs font-semibold uppercase tracking-wider text-slate-500 backdrop-blur first-letter:uppercase">
+              {{ group.label }}
+            </h2>
+            <ul class="space-y-3">
+              @for (item of group.items; track item.entry.id) {
+                @let entry = item.entry;
+                <li>
+                  <button type="button"
+                          (click)="onEntrySelect(entry)"
+                          class="group block w-full rounded-xl bg-white p-5 text-left ring-1 ring-slate-200 transition hover:shadow-md hover:ring-slate-300"
+                          [class.opacity-70]="entry.readed">
+                    <div class="flex items-center gap-2 text-xs text-slate-500">
+                      @if (item.hostname) {
+                        <img class="h-3.5 w-3.5 rounded-sm"
+                             loading="lazy"
+                             [src]="'https://www.google.com/s2/favicons?sz=32&domain=' + item.hostname"
+                             alt="" />
+                        <span class="truncate font-medium text-slate-600">{{ item.hostname }}</span>
+                        <span class="text-slate-300">•</span>
+                      }
+                      <time class="shrink-0">{{ entry.date | date:'HH:mm' }}</time>
+                      @if (!entry.readed) {
+                        <span class="ml-auto inline-flex shrink-0 items-center gap-1.5 font-medium text-indigo-600">
+                          <span class="h-1.5 w-1.5 rounded-full bg-indigo-500"></span>
+                          Non lu
+                        </span>
+                      }
+                    </div>
+
+                    <div class="mt-2 flex items-start gap-3">
+                      <h3 class="flex-1 text-base leading-snug text-balance"
+                          [ngClass]="entry.readed ? 'font-medium text-slate-600' : 'font-semibold text-slate-900'">
+                        {{ entry.title }}
+                      </h3>
+                      <i class="pi pi-external-link mt-1 shrink-0 text-xs text-slate-300 transition-colors group-hover:text-indigo-500"></i>
+                    </div>
+
+                    @if (item.excerpt) {
+                      <p class="mt-2 line-clamp-2 text-sm leading-relaxed text-slate-500">{{ item.excerpt }}</p>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+          </section>
+        } @empty {
+          <div class="py-20 text-center">
+            <i class="pi pi-inbox mb-3 block text-2xl text-slate-300"></i>
+            <p class="text-sm text-slate-500">
+              {{ unreadOnly ? 'Tout est lu dans cette catégorie 🎉' : 'Aucun article dans cette catégorie' }}
+            </p>
+          </div>
+        }
+      }
+    </div>
+  </div>
 </div>

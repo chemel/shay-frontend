@@ -1,59 +1,79 @@
-<div class="min-h-screen bg-gray-50 py-12">
-    <div class="mx-auto max-w-2xl px-4 sm:px-6 lg:px-8">
-        <div class="bg-white rounded-lg shadow-sm p-6 sm:p-8">
-            <div class="mb-8">
-                <h1 class="text-2xl font-bold text-gray-900">Add new feed</h1>
-                <p class="mt-2 text-sm text-gray-600">Enter the RSS feed URL and select a category</p>
-            </div>
+<div class="mx-auto max-w-xl px-4 py-8 sm:px-6 sm:py-12">
+  <a routerLink="/admin/feeds"
+     class="inline-flex items-center gap-1.5 text-sm text-slate-500 transition-colors hover:text-slate-900">
+    <i class="pi pi-arrow-left text-xs"></i>
+    Gérer les flux
+  </a>
 
-            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="space-y-6">
-                <div>
-                    <label for="form-control-url" class="block text-sm font-medium text-gray-700 mb-1">
-                        Feed URL
-                    </label>
-                    <div class="relative rounded-md shadow-sm">
-                        <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
-                            <svg class="h-5 w-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
-                            </svg>
-                        </div>
-                        <input id="form-control-url" 
-                               type="text" 
-                               formControlName="url"
-                               class="block w-full rounded-md border border-gray-300 pl-10 py-2 text-gray-900 placeholder-gray-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500"
-                               placeholder="https://example.com/feed.xml" />
-                    </div>
-                </div>
-
-                <div>
-                    <label for="form-control-category" class="block text-sm font-medium text-gray-700 mb-1">
-                        Category
-                    </label>
-                    <div class="relative">
-                        <p-select id="form-control-category" 
-                                  formControlName="category" 
-                                  [options]="categories" 
-                                  optionLabel="name" 
-                                  class="w-full"
-                                  [style]="{'width':'100%'}"
-                                  placeholder="Select a category">
-                        </p-select>
-                    </div>
-                </div>
-
-                <div class="flex justify-end">
-                    <button type="submit" 
-                            [disabled]="form.invalid || isLoading"
-                            class="inline-flex items-center gap-2 rounded-md bg-green-600 px-4 py-2 text-sm font-medium text-white hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed">
-                        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-                        </svg>
-                        {{ isLoading ? 'Adding...' : 'Add feed' }}
-                    </button>
-                </div>
-            </form>
-        </div>
+  <div class="mt-4 rounded-xl bg-white p-6 ring-1 ring-slate-200 sm:p-8">
+    <div class="flex items-start gap-3">
+      <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+        <i class="pi pi-plus"></i>
+      </span>
+      <div>
+        <h1 class="text-lg font-semibold text-slate-900">Ajouter un flux</h1>
+        <p class="mt-0.5 text-sm text-slate-500">Collez l'adresse d'un flux RSS ou Atom et choisissez sa catégorie.</p>
+      </div>
     </div>
 
-    <p-toast position="top-right"></p-toast>
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" class="mt-8 space-y-5">
+      <div>
+        <label for="form-control-url" class="mb-1.5 block text-sm font-medium text-slate-700">URL du flux</label>
+        <div class="relative">
+          <i class="pi pi-link pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+          <input id="form-control-url"
+                 type="url"
+                 formControlName="url"
+                 autocomplete="off"
+                 placeholder="https://example.com/feed.xml"
+                 class="w-full rounded-lg border bg-white py-2 pl-8 pr-3 text-sm text-slate-900 placeholder:text-slate-400 outline-none transition focus:ring-2"
+                 [ngClass]="urlInvalid
+                   ? 'border-red-300 focus:border-red-400 focus:ring-red-100'
+                   : 'border-slate-200 focus:border-indigo-300 focus:ring-indigo-100'" />
+        </div>
+        @if (urlInvalid) {
+          <p class="mt-1.5 text-xs text-red-600">Saisissez une URL valide commençant par http:// ou https://</p>
+        }
+      </div>
+
+      <div>
+        <label for="form-control-category" class="mb-1.5 block text-sm font-medium text-slate-700">Catégorie</label>
+        <div class="relative">
+          <i class="pi pi-tag pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+          <select id="form-control-category"
+                  formControlName="category"
+                  class="w-full appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-8 pr-8 text-sm text-slate-900 outline-none transition
+                         focus:border-indigo-300 focus:ring-2 focus:ring-indigo-100"
+                  [class.text-slate-400]="!form.value.category">
+            <option [ngValue]="''" disabled>Choisir une catégorie</option>
+            @for (category of categories; track category.id) {
+              <option [ngValue]="category">{{ category.name }}</option>
+            }
+          </select>
+          <i class="pi pi-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-slate-400"></i>
+        </div>
+        @if (categories.length === 0) {
+          <p class="mt-1.5 text-xs text-slate-500">
+            Aucune catégorie : <a routerLink="/admin/categories" class="font-medium text-indigo-600 hover:text-indigo-700">créez-en une</a> d'abord.
+          </p>
+        }
+      </div>
+
+      <div class="flex items-center justify-end gap-2 pt-3">
+        <a routerLink="/reader"
+           class="rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
+          Annuler
+        </a>
+        <button type="submit"
+                [disabled]="form.invalid || isLoading"
+                class="inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors
+                       hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+          <i class="pi text-xs" [class]="isLoading ? 'pi-spin pi-spinner' : 'pi-plus'"></i>
+          {{ isLoading ? 'Ajout…' : 'Ajouter le flux' }}
+        </button>
+      </div>
+    </form>
+  </div>
 </div>
+
+<p-toast position="top-right"></p-toast>

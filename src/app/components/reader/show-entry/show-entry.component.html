@@ -1,69 +1,70 @@
 @if (entry) {
-  <div class="min-h-full">
-    <!-- Article header with gradient background -->
-    <div class="bg-gradient-to-b from-gray-50 to-white py-8">
-      <div class="max-w-4xl mx-auto px-4">
-        <div class="space-y-6">
-          <!-- Article title -->
-          <h1 class="text-4xl font-bold text-gray-900 leading-tight">{{ entry.title }}</h1>
-          <!-- Action bar -->
-          <div class="flex items-center justify-between pt-4">
-            <div class="flex items-center gap-4 text-sm">
-              <div class="flex items-center gap-2 text-gray-600">
-                <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
-                <span>{{ entry.date | date:'dd/MM/yyyy HH:mm' }}</span>
-              </div>
-              <a target="_blank"
-                [href]="entry.permalink"
-                class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-50 text-blue-700 hover:bg-blue-100 transition-colors duration-200">
-                <svg class="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-                </svg>
-                <span>View original article</span>
-              </a>
-            </div>
-          </div>
+  <div class="flex h-full flex-col">
+    <!-- Toolbar -->
+    <header class="flex min-h-16 items-center gap-2 border-b border-slate-200 bg-white/90 px-3 backdrop-blur lg:px-6">
+      <button type="button"
+              (click)="backToEntries()"
+              class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-900 lg:hidden"
+              aria-label="Retour aux articles">
+        <i class="pi pi-arrow-left text-sm"></i>
+      </button>
+      @if (hostname) {
+        <span class="truncate text-sm text-slate-500">{{ hostname }}</span>
+      }
+      <div class="flex-1"></div>
+      @if (entry.permalink) {
+        <a target="_blank"
+           rel="noopener noreferrer"
+           [href]="entry.permalink"
+           class="inline-flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900">
+          <i class="pi pi-external-link text-xs"></i>
+          <span>Article original</span>
+        </a>
+      }
+    </header>
+
+    <!-- Article -->
+    <div #scroller class="flex-1 overflow-y-auto">
+      <article class="mx-auto max-w-[720px] px-5 py-10 sm:px-8 lg:py-14">
+        <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-slate-500">
+          <time>{{ entry.date | date:'EEEE d MMMM y · HH:mm' }}</time>
+          @if (readingTime) {
+            <span class="text-slate-300">•</span>
+            <span>{{ readingTime }} min de lecture</span>
+          }
         </div>
-      </div>
-    </div>
-    <!-- Article content -->
-    <div class="max-w-4xl mx-auto px-4 pb-32">
-        <div class="prose prose-lg max-w-none 
-                    prose-headings:text-gray-900 
-                    prose-p:text-gray-600 
-                    prose-a:text-blue-600 
-                    prose-a:no-underline 
-                    hover:prose-a:underline
-                    prose-img:rounded-lg
-                    prose-img:shadow-lg
-                    prose-blockquote:border-l-4
-                    prose-blockquote:border-blue-500
-                    prose-blockquote:bg-blue-50
-                    prose-blockquote:px-6
-                    prose-blockquote:py-4
-                    prose-blockquote:rounded-r-lg
-                    prose-pre:bg-gray-900
-                    prose-pre:rounded-lg
-                    prose-code:text-blue-600
-                    prose-strong:text-gray-900
-                    text-gray-900" 
-        [innerHTML]="entry.content | sanitizeHtml">
-      </div>
+
+        <h1 class="mt-3 text-3xl font-bold leading-tight tracking-tight text-balance text-slate-900 sm:text-4xl">
+          {{ entry.title }}
+        </h1>
+
+        <div class="my-8 h-px bg-slate-200"></div>
+
+        <div class="article-content" [innerHTML]="entry.content | sanitizeHtml"></div>
+
+        @if (entry.permalink) {
+          <footer class="mt-14 border-t border-slate-200 pt-6">
+            <a target="_blank"
+               rel="noopener noreferrer"
+               [href]="entry.permalink"
+               class="group inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-700">
+              Lire l'article complet{{ hostname ? ' sur ' + hostname : '' }}
+              <i class="pi pi-arrow-right text-xs transition-transform group-hover:translate-x-0.5"></i>
+            </a>
+          </footer>
+        }
+      </article>
     </div>
   </div>
-}
-
-<!-- Empty state -->
-@if (!entry) {
-  <div class="h-full flex items-center justify-center">
-    <div class="text-center text-gray-500">
-      <svg class="mx-auto h-12 w-12 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z" />
-      </svg>
-      <p class="text-lg font-medium">Select an article to read</p>
-      <p class="mt-1 text-sm">Choose from the list on the left</p>
+} @else {
+  <!-- Empty state -->
+  <div class="flex h-full items-center justify-center bg-slate-50/50 px-8">
+    <div class="text-center">
+      <span class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-slate-400 shadow-sm ring-1 ring-slate-200">
+        <i class="pi pi-book text-xl"></i>
+      </span>
+      <p class="text-base font-medium text-slate-700">Sélectionnez un article</p>
+      <p class="mt-1 text-sm text-slate-500">Son contenu s'affichera ici.</p>
     </div>
   </div>
 }
