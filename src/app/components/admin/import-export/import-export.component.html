@@ -1,57 +1,104 @@
-<div class="container mx-auto px-4 py-8">
-  <h1 class="text-2xl text-center font-bold text-gray-900 mb-6">Import / Export</h1>
+<div class="mx-auto max-w-4xl px-4 py-8 sm:px-6">
+  <!-- Page header -->
+  <div>
+    <h1 class="text-2xl font-bold tracking-tight text-slate-900">Gestion</h1>
+    <p class="mt-1 text-sm text-slate-500">Vos abonnements, catégories et sauvegardes.</p>
+  </div>
 
-  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-    <!-- Import section -->
-    <section class="bg-white rounded-lg shadow p-6 flex flex-col gap-4">
-      <div>
-        <h2 class="text-lg font-semibold text-gray-800">Import OPML</h2>
-        <p class="text-sm text-gray-600">Upload an OPML file to import your feeds.</p>
+  <div class="mt-6">
+    <app-admin-nav />
+  </div>
+
+  <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
+    <!-- Import -->
+    <section class="flex flex-col rounded-xl bg-white p-5 ring-1 ring-slate-200">
+      <div class="flex items-start gap-3">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+          <i class="pi pi-upload text-sm"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Importer un fichier OPML</h2>
+          <p class="mt-0.5 text-sm text-slate-500">Récupérez vos abonnements depuis un autre lecteur RSS.</p>
+        </div>
       </div>
 
-      <input #fileInput
-        type="file"
-        accept=".opml,.xml,text/xml,application/xml"
-        (change)="onFileSelected($event)"
-        class="block w-full text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-indigo-700 hover:file:bg-indigo-100" />
-
-      <div>
-        <p-button label="Import"
-          icon="pi pi-upload"
-          [loading]="importing"
-          [disabled]="!selectedFile || importing"
-          (onClick)="importOpml()">
-        </p-button>
-      </div>
+      <label class="mt-5 flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed px-4 py-8 text-center transition-colors"
+             [ngClass]="dragging
+               ? 'border-indigo-400 bg-indigo-50'
+               : selectedFile ? 'border-indigo-200 bg-indigo-50/40' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'"
+             (dragover)="onDragOver($event)"
+             (dragleave)="dragging = false"
+             (drop)="onDrop($event)">
+        <input #fileInput
+               type="file"
+               class="sr-only"
+               accept=".opml,.xml,text/xml,application/xml"
+               (change)="onFileSelected($event)" />
+        @if (selectedFile) {
+          <i class="pi pi-file mb-2 text-xl text-indigo-500"></i>
+          <span class="max-w-full truncate text-sm font-medium text-slate-900">{{ selectedFile.name }}</span>
+          <span class="mt-0.5 text-xs text-slate-500">{{ formatSize(selectedFile.size) }} · Cliquez pour changer</span>
+        } @else {
+          <i class="pi pi-cloud-upload mb-2 text-xl text-slate-400"></i>
+          <span class="text-sm text-slate-700"><span class="font-medium text-indigo-600">Choisissez un fichier</span> ou glissez-le ici</span>
+          <span class="mt-0.5 text-xs text-slate-500">.opml ou .xml</span>
+        }
+      </label>
 
       @if (importMessage) {
-        <p class="text-sm"
-          [class.text-green-600]="importMessage.type === 'success'"
-          [class.text-red-600]="importMessage.type === 'error'">
+        <p class="mt-4 flex items-center gap-2 rounded-lg px-3 py-2 text-sm"
+           [ngClass]="importMessage.type === 'success' ? 'bg-emerald-50 text-emerald-700' : 'bg-red-50 text-red-700'">
+          <i class="pi text-xs" [class]="importMessage.type === 'success' ? 'pi-check-circle' : 'pi-exclamation-circle'"></i>
           {{ importMessage.text }}
         </p>
       }
+
+      <div class="mt-auto pt-5">
+        <button type="button"
+                (click)="importOpml()"
+                [disabled]="!selectedFile || importing"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-indigo-600 px-3.5 py-2 text-sm font-medium text-white shadow-sm transition-colors
+                       hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-50">
+          <i class="pi text-xs" [class]="importing ? 'pi-spin pi-spinner' : 'pi-upload'"></i>
+          {{ importing ? 'Import en cours…' : 'Importer' }}
+        </button>
+      </div>
     </section>
 
-    <!-- Export section -->
-    <section class="bg-white rounded-lg shadow p-6 flex flex-col gap-4">
-      <div>
-        <h2 class="text-lg font-semibold text-gray-800">Export OPML</h2>
-        <p class="text-sm text-gray-600">Download all your feeds as an OPML file.</p>
+    <!-- Export -->
+    <section class="flex flex-col rounded-xl bg-white p-5 ring-1 ring-slate-200">
+      <div class="flex items-start gap-3">
+        <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600">
+          <i class="pi pi-download text-sm"></i>
+        </span>
+        <div>
+          <h2 class="text-sm font-semibold text-slate-900">Exporter en OPML</h2>
+          <p class="mt-0.5 text-sm text-slate-500">Téléchargez tous vos abonnements pour les sauvegarder ou les transférer.</p>
+        </div>
       </div>
 
-      <div>
-        <p-button label="Download"
-          icon="pi pi-download"
-          [loading]="exporting"
-          [disabled]="exporting"
-          (onClick)="exportOpml()">
-        </p-button>
+      <div class="mt-5 flex items-center gap-3 rounded-lg bg-slate-50 px-4 py-3 ring-1 ring-slate-100">
+        <i class="pi pi-file text-slate-400"></i>
+        <span class="text-sm text-slate-600">shay-feeds.opml</span>
       </div>
 
       @if (exportError) {
-        <p class="text-sm text-red-600">{{ exportError }}</p>
+        <p class="mt-4 flex items-center gap-2 rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700">
+          <i class="pi pi-exclamation-circle text-xs"></i>
+          {{ exportError }}
+        </p>
       }
+
+      <div class="mt-auto pt-5">
+        <button type="button"
+                (click)="exportOpml()"
+                [disabled]="exporting"
+                class="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 shadow-sm transition-colors
+                       hover:bg-slate-50 hover:text-slate-900 disabled:cursor-not-allowed disabled:opacity-50">
+          <i class="pi text-xs" [class]="exporting ? 'pi-spin pi-spinner' : 'pi-download'"></i>
+          {{ exporting ? 'Export en cours…' : 'Télécharger' }}
+        </button>
+      </div>
     </section>
   </div>
 </div>

@@ -1,11 +1,13 @@
 import { Component, ChangeDetectionStrategy, ElementRef, ViewChild } from '@angular/core';
+import { NgClass } from '@angular/common';
 import { ImportExportService } from '@app/services/import-export.service';
-import { ButtonModule } from '@openng/optimus-ui/button';
+import { AdminNavComponent } from '../admin-nav/admin-nav.component';
 
 @Component({
-  imports: [ButtonModule],
+  imports: [NgClass, AdminNavComponent],
   selector: 'app-import-export',
   changeDetection: ChangeDetectionStrategy.Eager,
+  host: { class: 'block h-[calc(100vh-64px)] overflow-y-auto bg-slate-50' },
   styleUrl: './import-export.component.scss',
   templateUrl: './import-export.component.html',
 })
@@ -15,6 +17,7 @@ export class ImportExportComponent {
   public selectedFile: File | null = null;
   public importing = false;
   public exporting = false;
+  public dragging = false;
   public importMessage: { type: 'success' | 'error'; text: string } | null = null;
   public exportError: string | null = null;
 
@@ -22,7 +25,26 @@ export class ImportExportComponent {
 
   public onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    this.selectedFile = input.files?.[0] ?? null;
+    this.setFile(input.files?.[0] ?? null);
+  }
+
+  public onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging = true;
+  }
+
+  public onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging = false;
+    this.setFile(event.dataTransfer?.files?.[0] ?? null);
+  }
+
+  public formatSize(bytes: number): string {
+    return bytes < 1024 ? `${bytes} o` : `${(bytes / 1024).toFixed(1)} Ko`;
+  }
+
+  private setFile(file: File | null): void {
+    this.selectedFile = file;
     this.importMessage = null;
   }
 
@@ -35,7 +57,7 @@ export class ImportExportComponent {
     this.importExportService.import(this.selectedFile).subscribe({
       next: () => {
         this.importing = false;
-        this.importMessage = { type: 'success', text: 'OPML file imported successfully.' };
+        this.importMessage = { type: 'success', text: 'Fichier OPML importé avec succès.' };
         this.selectedFile = null;
         if (this.fileInput) {
           this.fileInput.nativeElement.value = '';
@@ -43,7 +65,7 @@ export class ImportExportComponent {
       },
       error: () => {
         this.importing = false;
-        this.importMessage = { type: 'error', text: 'An error occurred while importing the file.' };
+        this.importMessage = { type: 'error', text: "Une erreur est survenue lors de l'import." };
       }
     });
   }
@@ -63,7 +85,7 @@ export class ImportExportComponent {
       },
       error: () => {
         this.exporting = false;
-        this.exportError = 'An error occurred while exporting the file.';
+        this.exportError = "Une erreur est survenue lors de l'export.";
       }
     });
   }
