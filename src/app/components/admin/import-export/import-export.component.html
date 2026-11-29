@@ -1,0 +1,57 @@
+<div class="container mx-auto px-4 py-8">
+  <h1 class="text-2xl text-center font-bold text-gray-900 mb-6">Import / Export</h1>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <!-- Import section -->
+    <section class="bg-white rounded-lg shadow p-6 flex flex-col gap-4">
+      <div>
+        <h2 class="text-lg font-semibold text-gray-800">Import OPML</h2>
+        <p class="text-sm text-gray-600">Upload an OPML file to import your feeds.</p>
+      </div>
+
+      <input #fileInput
+        type="file"
+        accept=".opml,.xml,text/xml,application/xml"
+        (change)="onFileSelected($event)"
+        class="block w-full text-sm text-gray-700 file:mr-4 file:rounded-md file:border-0 file:bg-indigo-50 file:px-4 file:py-2 file:text-sm file:font-medium file:text-indigo-700 hover:file:bg-indigo-100" />
+
+      <div>
+        <p-button label="Import"
+          icon="pi pi-upload"
+          [loading]="importing"
+          [disabled]="!selectedFile || importing"
+          (onClick)="importOpml()">
+        </p-button>
+      </div>
+
+      @if (importMessage) {
+        <p class="text-sm"
+          [class.text-green-600]="importMessage.type === 'success'"
+          [class.text-red-600]="importMessage.type === 'error'">
+          {{ importMessage.text }}
+        </p>
+      }
+    </section>
+
+    <!-- Export section -->
+    <section class="bg-white rounded-lg shadow p-6 flex flex-col gap-4">
+      <div>
+        <h2 class="text-lg font-semibold text-gray-800">Export OPML</h2>
+        <p class="text-sm text-gray-600">Download all your feeds as an OPML file.</p>
+      </div>
+
+      <div>
+        <p-button label="Download"
+          icon="pi pi-download"
+          [loading]="exporting"
+          [disabled]="exporting"
+          (onClick)="exportOpml()">
+        </p-button>
+      </div>
+
+      @if (exportError) {
+        <p class="text-sm text-red-600">{{ exportError }}</p>
+      }
+    </section>
+  </div>
+</div>
