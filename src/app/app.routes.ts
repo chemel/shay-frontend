@@ -6,6 +6,7 @@ import { FeedsListComponent } from './components/admin/feeds-list/feeds-list.com
 import { CategoriesListComponent } from './components/admin/categories-list/categories-list.component';
 import { LogoutComponent } from './components/logout/logout.component';
 import { NowReaderComponent } from './components/now-reader/now-reader.component';
+import { ImportExportComponent } from './components/admin/import-export/import-export.component';
 
 export const routes: Routes = [
     { path: 'login', component: FormLoginComponent },
@@ -16,4 +17,5 @@ export const routes: Routes = [
     { path: 'new-feed', component: NewFeedComponent },
     { path: 'admin/feeds', component: FeedsListComponent },
     { path: 'admin/categories', component: CategoriesListComponent },
+    { path: 'admin/import-export', component: ImportExportComponent },
 ];
