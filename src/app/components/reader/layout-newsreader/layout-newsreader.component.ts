@@ -1,4 +1,6 @@
-import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { NgClass } from '@angular/common';
+import { Subscription } from 'rxjs';
 import { ListEntriesComponent } from '../list-entries/list-entries.component';
 import { ShowEntryComponent } from '../show-entry/show-entry.component';
 import { ListFeedsComponent } from '../list-feeds/list-feeds.component';
@@ -11,21 +13,24 @@ type ViewType = 'feeds' | 'entries' | 'reader';
   templateUrl: './layout-newsreader.component.html',
   styleUrls: ['./layout-newsreader.component.css'],
   changeDetection: ChangeDetectionStrategy.Eager,
-  imports: [ListFeedsComponent, ListEntriesComponent, ShowEntryComponent]
+  imports: [NgClass, ListFeedsComponent, ListEntriesComponent, ShowEntryComponent]
 })
-export class LayoutNewsreaderComponent implements OnInit {
+export class LayoutNewsreaderComponent implements OnInit, OnDestroy {
   public currentView: ViewType = 'feeds';
+  private subscription?: Subscription;
 
   constructor(
     private newsreaderService: NewsreaderService
-  ) {
-
-  }
+  ) { }
 
   ngOnInit(): void {
-    this.newsreaderService.currentView$.subscribe(view => {
+    this.subscription = this.newsreaderService.currentView$.subscribe(view => {
       this.currentView = view;
     });
+  }
+
+  ngOnDestroy(): void {
+    this.subscription?.unsubscribe();
   }
 
   public showFeeds(): void {

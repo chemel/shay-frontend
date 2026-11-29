@@ -1,55 +1,63 @@
-<div class="h-[calc(100vh-64px)] w-full bg-gray-50">
-    <!-- Mobile navigation -->
-    <nav class="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 z-50">
-        <div class="flex justify-around p-2">
-            <button (click)="showFeeds()" 
-                    class="flex flex-col items-center p-2 text-sm text-gray-600"
-                    [class.text-indigo-600]="currentView === 'feeds'">
-                <i class="pi pi-list text-lg"></i>
-                <span>Feeds</span>
-            </button>
-            <button (click)="showEntries()" 
-                    class="flex flex-col items-center p-2 text-sm text-gray-600"
-                    [class.text-indigo-600]="currentView === 'entries'">
-                <i class="pi pi-book text-lg"></i>
-                <span>Articles</span>
-            </button>
-            <button (click)="showReader()" 
-                    class="flex flex-col items-center p-2 text-sm text-gray-600"
-                    [class.text-indigo-600]="currentView === 'reader'">
-                <i class="pi pi-file-edit text-lg"></i>
-                <span>Reader</span>
-            </button>
-        </div>
-    </nav>
+<div class="relative h-[calc(100vh-64px)] w-full overflow-hidden bg-slate-100 lg:flex">
 
-    <!-- Main content -->
-    <div class="flex h-full">
-        <!-- Feeds sidebar -->
-        <div id="list-feeds" 
-             class="w-full lg:w-1/4 fixed lg:relative h-[calc(100vh-64px)] lg:h-full transition-transform duration-300 bg-white border-r border-gray-200 overflow-y-auto"
-             [class.translate-x-0]="currentView === 'feeds'"
-             [class.-translate-x-full]="currentView !== 'feeds'"
-             [class.lg:translate-x-0]="true">
-            <app-list-feeds></app-list-feeds>
-        </div>
+  <!-- Feeds sidebar -->
+  <aside id="list-feeds"
+         class="absolute inset-x-0 top-0 bottom-16 z-10 bg-slate-50 transition-transform duration-300 ease-out
+                lg:static lg:bottom-0 lg:z-auto lg:w-72 lg:shrink-0 lg:translate-x-0 lg:border-r lg:border-slate-200 xl:w-80"
+         [class.translate-x-0]="currentView === 'feeds'"
+         [class.-translate-x-full]="currentView !== 'feeds'">
+    <app-list-feeds></app-list-feeds>
+  </aside>
 
-        <!-- Entries list -->
-        <div id="list-entries"
-             class="w-full lg:w-1/4 fixed lg:relative h-[calc(100vh-64px)] lg:h-full transition-transform duration-300 bg-white border-r border-gray-200 overflow-y-auto"
-             [class.translate-x-0]="currentView === 'entries'"
-             [class.translate-x-full]="currentView !== 'entries'"
-             [class.lg:translate-x-0]="true">
-            <app-list-entries></app-list-entries>
-        </div>
+  <!-- Entries list -->
+  <section id="list-entries"
+           class="absolute inset-x-0 top-0 bottom-16 z-10 bg-white transition-transform duration-300 ease-out
+                  lg:static lg:bottom-0 lg:z-auto lg:w-96 lg:shrink-0 lg:translate-x-0 lg:border-r lg:border-slate-200"
+           [class.translate-x-0]="currentView === 'entries'"
+           [class.translate-x-full]="currentView === 'feeds'"
+           [class.-translate-x-full]="currentView === 'reader'">
+    <app-list-entries></app-list-entries>
+  </section>
 
-        <!-- Article reader -->
-        <div id="show-entry"
-             class="flex-1 fixed lg:relative w-full h-[calc(100vh-64px)] lg:h-full transition-transform duration-300 bg-white overflow-y-auto"
-             [class.translate-x-0]="currentView === 'reader'"
-             [class.translate-x-full]="currentView !== 'reader'"
-             [class.lg:translate-x-0]="true">
-            <app-show-entry></app-show-entry>
-        </div>
+  <!-- Article reader -->
+  <main id="show-entry"
+        class="absolute inset-x-0 top-0 bottom-16 z-10 bg-white transition-transform duration-300 ease-out
+               lg:static lg:bottom-0 lg:z-auto lg:min-w-0 lg:flex-1 lg:translate-x-0"
+        [class.translate-x-0]="currentView === 'reader'"
+        [class.translate-x-full]="currentView !== 'reader'">
+    <app-show-entry></app-show-entry>
+  </main>
+
+  <!-- Mobile navigation -->
+  <nav class="absolute inset-x-0 bottom-0 z-30 h-16 border-t border-slate-200 bg-white/90 backdrop-blur lg:hidden">
+    <div class="grid h-full grid-cols-3">
+      <button type="button" (click)="showFeeds()"
+              class="flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors"
+              [ngClass]="currentView === 'feeds' ? 'text-indigo-600' : 'text-slate-500'">
+        <span class="flex h-7 w-12 items-center justify-center rounded-full transition-colors"
+              [class.bg-indigo-50]="currentView === 'feeds'">
+          <i class="pi pi-th-large"></i>
+        </span>
+        Flux
+      </button>
+      <button type="button" (click)="showEntries()"
+              class="flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors"
+              [ngClass]="currentView === 'entries' ? 'text-indigo-600' : 'text-slate-500'">
+        <span class="flex h-7 w-12 items-center justify-center rounded-full transition-colors"
+              [class.bg-indigo-50]="currentView === 'entries'">
+          <i class="pi pi-list"></i>
+        </span>
+        Articles
+      </button>
+      <button type="button" (click)="showReader()"
+              class="flex flex-col items-center justify-center gap-1 text-xs font-medium transition-colors"
+              [ngClass]="currentView === 'reader' ? 'text-indigo-600' : 'text-slate-500'">
+        <span class="flex h-7 w-12 items-center justify-center rounded-full transition-colors"
+              [class.bg-indigo-50]="currentView === 'reader'">
+          <i class="pi pi-book"></i>
+        </span>
+        Lecture
+      </button>
     </div>
+  </nav>
 </div>
