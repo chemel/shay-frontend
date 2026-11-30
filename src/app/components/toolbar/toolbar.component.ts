@@ -40,9 +40,19 @@ export class ToolbarComponent implements OnInit {
       separator: true
     },
     {
-      label: 'Déconnexion',
-      icon: 'pi pi-sign-out',
-      routerLink: '/logout'
+      label: 'Compte',
+      items: [
+        {
+          label: 'Compte',
+          icon: 'pi pi-user',
+          routerLink: '/account'
+        },
+        {
+          label: 'Déconnexion',
+          icon: 'pi pi-sign-out',
+          routerLink: '/logout'
+        }
+      ]
     }
   ];
 

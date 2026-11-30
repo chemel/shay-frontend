@@ -7,6 +7,7 @@ import { CategoriesListComponent } from './components/admin/categories-list/cate
 import { LogoutComponent } from './components/logout/logout.component';
 import { NowReaderComponent } from './components/now-reader/now-reader.component';
 import { ImportExportComponent } from './components/admin/import-export/import-export.component';
+import { UserAccountComponent } from './components/admin/user-account/user-account.component';
 
 export const routes: Routes = [
     { path: 'login', component: FormLoginComponent },
@@ -15,6 +16,7 @@ export const routes: Routes = [
     { path: 'reader', component: LayoutNewsreaderComponent },
     { path: 'now', component: NowReaderComponent },
     { path: 'new-feed', component: NewFeedComponent },
+    { path: 'account', component: UserAccountComponent },
     { path: 'admin/feeds', component: FeedsListComponent },
     { path: 'admin/categories', component: CategoriesListComponent },
     { path: 'admin/import-export', component: ImportExportComponent },
