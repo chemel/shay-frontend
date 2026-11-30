@@ -21,4 +21,11 @@ export class UserService {
                 map(user => this.jsonService.deserialize(user, User))
             );
     }
+
+    public changePassword(currentPassword: string, newPassword: string): Observable<void> {
+        return this.http.post<void>(environment.backendUrl + '/users/password/change', {
+            currentPassword,
+            newPassword
+        });
+    }
 }
