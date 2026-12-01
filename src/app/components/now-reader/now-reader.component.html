@@ -132,16 +132,16 @@
     </div>
   </div>
 
-  <!-- Mark displayed entries as read -->
-  @if (selectedCategory && !loading && visibleUnread.length > 0) {
+  <!-- Mark the whole selected category as read -->
+  @if (selectedCategory && !loading && selectedUnreads > 0) {
     <button type="button"
-            (click)="markVisibleAsRead()"
+            (click)="markCategoryAsRead()"
             [disabled]="markingAll"
             aria-label="Tout marquer comme lu"
             title="Tout marquer comme lu"
             class="fixed bottom-6 right-6 z-20 inline-flex h-12 w-12 items-center justify-center gap-2 rounded-full bg-indigo-600 text-sm font-medium text-white shadow-lg shadow-indigo-600/30 transition hover:bg-indigo-700 disabled:cursor-wait disabled:opacity-70 sm:h-auto sm:w-auto sm:px-5 sm:py-3">
       <i class="pi" [ngClass]="markingAll ? 'pi-spin pi-spinner' : 'pi-check'"></i>
-      <span class="hidden sm:inline">Tout marquer comme lu ({{ visibleUnread.length }})</span>
+      <span class="hidden sm:inline">Tout marquer comme lu ({{ selectedUnreads }})</span>
     </button>
   }
 </div>

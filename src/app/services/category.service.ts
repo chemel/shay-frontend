@@ -37,6 +37,16 @@ export class CategoryService {
             );
     }
 
+    /** Updates the read status of all the entries of the given categories. */
+    public readMany(categories: Category[], readed = true): Observable<void> {
+        const data = {
+            ids: categories.map(category => category.id),
+            readed
+        };
+
+        return this.http.post<void>(environment.backendUrl + '/categories/readed', data);
+    }
+
     public delete(category: Category): Observable<any> {
         return this.http.delete(environment.backendUrl + '/categories/' + category.id);
     }

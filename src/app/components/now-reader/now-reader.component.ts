@@ -104,24 +104,25 @@ export class NowReaderComponent implements OnInit, OnDestroy {
     });
   }
 
-  /** Unread entries currently displayed in the list. */
-  public get visibleUnread(): Entry[] {
-    return this.groups.flatMap(g => g.items.map(i => i.entry)).filter(e => !e.readed);
+  /** Unread entries of the selected category (server count, falls back to loaded entries). */
+  public get selectedUnreads(): number {
+    const id = this.selectedCategory?.id;
+    return (id ? this.unreads[id] : undefined) ?? this.unreadCount;
   }
 
-  markVisibleAsRead(): void {
-    const toMark = this.visibleUnread;
-    if (toMark.length === 0 || this.markingAll) {
+  markCategoryAsRead(): void {
+    const category = this.selectedCategory;
+    if (!category?.id || this.markingAll) {
       return;
     }
     this.markingAll = true;
-    const categoryId = this.selectedCategory?.id;
-    this.entryService.readMany(toMark).subscribe({
+    this.categoryService.readMany([category]).subscribe({
       next: () => {
-        toMark.forEach(entry => entry.readed = true);
-        if (categoryId) {
-          this.refreshUnreads(categoryId);
+        // Only update local entries if the user is still on the same category
+        if (this.selectedCategory?.id === category.id) {
+          this.entries.forEach(entry => entry.readed = true);
         }
+        this.refreshUnreads(category.id!);
         this.markingAll = false;
         this.buildGroups();
       },
