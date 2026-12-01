@@ -38,6 +38,8 @@ export class NowReaderComponent implements OnInit, OnDestroy {
   public unreadOnly = false;
   public groups: EntryGroup[] = [];
   public markingAll = false;
+  /** Number of unread entries per category id. */
+  public unreads: Record<string, number> = {};
 
   private categorySelected = new Subject<Category>();
   private subscription?: Subscription;
@@ -50,6 +52,7 @@ export class NowReaderComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.categoryService.getAll().subscribe(categories => {
       this.categories = categories;
+      categories.forEach(category => this.refreshUnreads(category.id!));
     });
 
     this.subscription = this.categorySelected.pipe(
@@ -86,8 +89,19 @@ export class NowReaderComponent implements OnInit, OnDestroy {
   onEntrySelect(entry: Entry): void {
     entry.readed = true;
     this.selectedEntry = entry;
-    this.entryService.read(entry).subscribe();
+    const categoryId = this.selectedCategory?.id;
+    this.entryService.read(entry).subscribe(() => {
+      if (categoryId) {
+        this.refreshUnreads(categoryId);
+      }
+    });
     window.open(entry.permalink, '_blank', 'noopener');
+  }
+
+  private refreshUnreads(categoryId: string): void {
+    this.categoryService.getUnreads(categoryId).subscribe(count => {
+      this.unreads[categoryId] = count;
+    });
   }
 
   /** Unread entries currently displayed in the list. */
@@ -101,9 +115,13 @@ export class NowReaderComponent implements OnInit, OnDestroy {
       return;
     }
     this.markingAll = true;
+    const categoryId = this.selectedCategory?.id;
     this.entryService.readMany(toMark).subscribe({
       next: () => {
         toMark.forEach(entry => entry.readed = true);
+        if (categoryId) {
+          this.refreshUnreads(categoryId);
+        }
         this.markingAll = false;
         this.buildGroups();
       },

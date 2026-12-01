@@ -29,6 +29,14 @@ export class CategoryService {
             );
     }
 
+    /** Returns the number of unread entries of a category. */
+    public getUnreads(categoryId: string): Observable<number> {
+        return this.http.get<{ id: string; unreads: number }>(environment.backendUrl + '/categories/' + categoryId + '/unreads')
+            .pipe(
+                map(response => response.unreads)
+            );
+    }
+
     public delete(category: Category): Observable<any> {
         return this.http.delete(environment.backendUrl + '/categories/' + category.id);
     }

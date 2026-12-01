@@ -32,11 +32,18 @@
           @let active = category.id === selectedCategory?.id;
           <button type="button"
                   (click)="onCategorySelect(category)"
-                  class="shrink-0 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
+                  class="inline-flex shrink-0 items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium transition-colors"
                   [ngClass]="active
                     ? 'bg-indigo-600 text-white shadow-sm shadow-indigo-600/30'
                     : 'bg-slate-100 text-slate-600 hover:bg-slate-200 hover:text-slate-900'">
             {{ category.name }}
+            @let count = unreads[category.id!] ?? 0;
+            @if (count > 0) {
+              <span class="min-w-5 rounded-full px-1.5 text-center text-xs font-semibold leading-5"
+                    [ngClass]="active ? 'bg-white/20 text-white' : 'bg-indigo-100 text-indigo-700'">
+                {{ count > 999 ? '999+' : count }}
+              </span>
+            }
           </button>
         }
       </div>
