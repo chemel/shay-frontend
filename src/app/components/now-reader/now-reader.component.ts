@@ -37,6 +37,7 @@ export class NowReaderComponent implements OnInit, OnDestroy {
   public loading = false;
   public unreadOnly = false;
   public groups: EntryGroup[] = [];
+  public markingAll = false;
 
   private categorySelected = new Subject<Category>();
   private subscription?: Subscription;
@@ -87,6 +88,27 @@ export class NowReaderComponent implements OnInit, OnDestroy {
     this.selectedEntry = entry;
     this.entryService.read(entry).subscribe();
     window.open(entry.permalink, '_blank', 'noopener');
+  }
+
+  /** Unread entries currently displayed in the list. */
+  public get visibleUnread(): Entry[] {
+    return this.groups.flatMap(g => g.items.map(i => i.entry)).filter(e => !e.readed);
+  }
+
+  markVisibleAsRead(): void {
+    const toMark = this.visibleUnread;
+    if (toMark.length === 0 || this.markingAll) {
+      return;
+    }
+    this.markingAll = true;
+    this.entryService.readMany(toMark).subscribe({
+      next: () => {
+        toMark.forEach(entry => entry.readed = true);
+        this.markingAll = false;
+        this.buildGroups();
+      },
+      error: () => this.markingAll = false
+    });
   }
 
   /** Groups entries by day, newest first. */

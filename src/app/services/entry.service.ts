@@ -42,4 +42,14 @@ export class EntryService {
 
         return this.http.patch(environment.backendUrl + '/entries/' + entry.id, data, options);
     }
+
+    /** Updates the read status of several entries in a single request. */
+    public readMany(entries: Entry[], readed = true): Observable<void> {
+        const data = {
+            ids: entries.map(entry => entry.id),
+            readed
+        };
+
+        return this.http.post<void>(environment.backendUrl + '/entries/readed', data);
+    }
 }
